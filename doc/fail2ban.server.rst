@@ -21,6 +21,7 @@ fail2ban.server package
    fail2ban.server.jailthread
    fail2ban.server.mytime
    fail2ban.server.server
+   fail2ban.server.slidingwindow
    fail2ban.server.strptime
    fail2ban.server.ticket
    fail2ban.server.transmitter

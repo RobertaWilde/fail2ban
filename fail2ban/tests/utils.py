@@ -370,6 +370,7 @@ def gatherTests(regexps=None, opts=None):
 	from . import clientreadertestcase
 	from . import tickettestcase
 	from . import failmanagertestcase
+	from . import slidingwindowtestcase
 	from . import filtertestcase
 	from . import servertestcase
 	from . import datedetectortestcase
@@ -423,6 +424,10 @@ def gatherTests(regexps=None, opts=None):
 	# FailManager
 	tests.addTest(loadTests(failmanagertestcase.AddFailure))
 	tests.addTest(loadTests(failmanagertestcase.FailmanagerComplex))
+	# Sliding-window counter (event sequences, boundaries, debounce, perf)
+	tests.addTest(loadTests(slidingwindowtestcase.SlidingWindowEngineTests))
+	tests.addTest(loadTests(slidingwindowtestcase.FailManagerSlidingWindowTests))
+	tests.addTest(loadTests(slidingwindowtestcase.SlidingWindowPerformanceTests))
 	# BanManager
 	tests.addTest(loadTests(banmanagertestcase.AddFailure))
 	try:

@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid69541",
+  "B": "/home/dev/feedback/uid69541",
+  "sha": "93b589673ba646bba2b38cfb68d2ccdcd374f028",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "fail2ban",
+    "repo": "fail2ban",
+    "sha": "93b589673ba646bba2b38cfb68d2ccdcd374f028"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "fail2ban",
+    "cloneUrl": "https://github.com/RobertaWilde/fail2ban.git"
+  },
+  "at": "2026-12-05T17:17:41.037Z"
+}

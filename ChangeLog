@@ -36,6 +36,10 @@ ver. 1.1.2-dev-1 (20??/??/??) - development nightly edition
   `paths-arch.conf`, `paths-fedora.conf`, `paths-opensuse.conf` - nftables, `paths-freebsd.conf`, `paths-osx.conf ` - pf;
 
 ### New Features and Enhancements
+* failure-source aggregation and blast-radius assessment for bans: failures are grouped by
+  source, subnet, account and device; the resulting source/aggregation-key/blast-radius/
+  disposition table drives monotonic tiered handling (`allow`, `ban-source`, `throttle`, `review`),
+  so a shared NAT source with many affected users is not auto-banned as if it were a single user
 * `filter.d/authelia.conf` - new filter and jail for Authelia 2FA/SSO authentication portal supporting file and json log formats (gh-4005)
 * `filter.d/cowrie.conf` - new filter and jail for Cowrie SSH/Telnet honeypot JSON log output (gh-4216)
 * `filter.d/exim.conf` - several new rules for mode `aggressive` (TLS error, SMTP syntax error, timeouts, rejected commands)

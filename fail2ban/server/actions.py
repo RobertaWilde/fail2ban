@@ -40,6 +40,7 @@ from .jailthread import JailThread
 from .action import ActionBase, CommandAction, CallingMap
 from .mytime import MyTime
 from .observer import Observers
+from .sourceaggregator import DispositionLevel, FailureSourceAggregator
 from .utils import Utils
 from ..helpers import getLogger
 
@@ -82,6 +83,10 @@ class Actions(JailThread, Mapping):
 		self._actions = OrderedDict()
 		## The ban manager.
 		self.banManager = BanManager()
+		## Failure source aggregation / blast-radius assessment:
+		self.sourceAggregator = FailureSourceAggregator()
+		self.impactProtection = True
+		self.lastImpactAssessment = None
 		self.banEpoch = 0
 		self.__lastConsistencyCheckTM = 0
 		## Precedence of ban (over unban), so max number of tickets banned (to call an unban check):
@@ -500,10 +505,40 @@ class Actions(JailThread, Mapping):
 			True if an IP address get banned.
 		"""
 		cnt = 0
-		if not tickets:
+		if tickets is None:
 			tickets = self.__getFailTickets(self.banPrecedence)
+		tickets = list(tickets)
+		# Aggregate the whole batch before banning.  A shared NAT source with
+		# many accounts/devices gets a larger blast radius than a normal
+		# single-user source, even though both arrive as one IP ticket.
+		try:
+			report = self.sourceAggregator.aggregate(tickets)
+			self.lastImpactAssessment = report
+		except Exception as e: # pragma: no cover - analysis must never block banning
+			report = None
+			logSys.error(
+				"Failed to aggregate failure sources in jail '%s': %s",
+				self._jail.name, e, exc_info=logSys.getEffectiveLevel()<=logging.DEBUG)
 		rebanacts = None
 		for ticket in tickets:
+			if report is not None:
+				assessment = report.source_row(ticket.getID())
+				if assessment is not None:
+					ticket.setData(
+						aggregation_key=assessment.aggregation_key,
+						blast_radius=assessment.blast_radius,
+						disposition_level=int(assessment.disposition_level),
+						disposition=assessment.disposition)
+					if self.impactProtection and (
+							assessment.disposition_level != DispositionLevel.BAN_SOURCE
+							or not assessment.source):
+						logSys.notice(
+							"[%s] Suppress auto-ban for source %r: blast radius %d, "
+							"disposition L%d (%s), key %s",
+							self._jail.name, ticket.getID(), assessment.blast_radius,
+							int(assessment.disposition_level), assessment.disposition,
+							assessment.aggregation_key)
+						continue
 
 			bTicket = BanTicket.wrap(ticket)
 			btime = ticket.getBanTime(self.banManager.getBanTime())
@@ -572,6 +607,19 @@ class Actions(JailThread, Mapping):
 			logSys.debug("Banned %s / %s, %s ticket(s) in %r", cnt, 
 				self.banManager.getBanTotal(), self.banManager.size(), self._jail.name)
 		return cnt
+
+	def getImpactAssessment(self):
+		"""Return the aggregation report from the latest ban batch."""
+
+		return self.lastImpactAssessment
+
+	def setImpactProtection(self, value):
+		"""Enable or disable suppression of auto-bans with elevated impact."""
+
+		self.impactProtection = bool(value)
+
+	def getImpactProtection(self):
+		return self.impactProtection
 
 	def __reBan(self, ticket, actions=None, log=True):
 		"""Repeat bans for the ticket.

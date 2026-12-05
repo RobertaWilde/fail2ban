@@ -370,6 +370,7 @@ def gatherTests(regexps=None, opts=None):
 	from . import clientreadertestcase
 	from . import tickettestcase
 	from . import failmanagertestcase
+	from . import sourceaggregatortestcase
 	from . import filtertestcase
 	from . import servertestcase
 	from . import datedetectortestcase
@@ -423,6 +424,10 @@ def gatherTests(regexps=None, opts=None):
 	# FailManager
 	tests.addTest(loadTests(failmanagertestcase.AddFailure))
 	tests.addTest(loadTests(failmanagertestcase.FailmanagerComplex))
+	# Failure-source aggregation and impact assessment
+	tests.addTest(loadTests(sourceaggregatortestcase.AggregateEdgeCases))
+	tests.addTest(loadTests(sourceaggregatortestcase.AggregatePerformance))
+	tests.addTest(loadTests(sourceaggregatortestcase.ActionsImpactProtection))
 	# BanManager
 	tests.addTest(loadTests(banmanagertestcase.AddFailure))
 	try:

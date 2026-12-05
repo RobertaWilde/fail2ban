@@ -28,6 +28,7 @@ from threading import Lock
 import logging
 
 from .ticket import FailTicket, BanTicket
+from .sourceaggregator import merge_ticket_identities
 from ..helpers import getLogger, BgService
 
 # Gets the instance of the logger.
@@ -80,6 +81,9 @@ class FailManager:
 					matches = None
 					attempt = 1
 				else:
+					# Keep account/device identities from all failures of this
+					# source, not just the most recent one (NAT blast radius).
+					merge_ticket_identities(fData, ticket)
 					# will be incremented / extended (be sure we have at least +1 attempt):
 					matches = ticket.getMatches() if self.maxMatches else None
 					attempt = ticket.getAttempt()
